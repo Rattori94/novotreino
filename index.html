@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Treino Seguro - L5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0f0f12;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        .header {
+            background: #1c1c24;
+            padding: 20px 15px 10px;
+            border-bottom: 2px solid #2c7a4a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4ade80;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .header p {
+            font-size: 11px;
+            color: #aaa;
+            text-align: center;
+            margin-top: 4px;
+            background: #2a1f1f;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            border-left: 3px solid #ef4444;
+        }
+        .tabs {
+            display: flex;
+            background: #1c1c24;
+            padding: 10px 5px 0;
+            overflow-x: auto;
+            gap: 5px;
+            border-bottom: 1px solid #2a2a35;
+            position: sticky;
+            top: 72px;
+            z-index: 10;
+            background: #0f0f12;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 10px 5px;
+            background: #25252e;
+            border: none;
+            border-radius: 12px 12px 0 0;
+            color: #999;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn.active {
+            background: #1a1a22;
+            color: #4ade80;
+            border-bottom: 3px solid #4ade80;
+        }
+        .day-content {
+            display: none;
+            padding: 15px 12px 20px;
+            animation: fade 0.3s;
+        }
+        .day-content.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0.4; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .day-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #fff;
+            border-left: 5px solid #4ade80;
+            padding-left: 12px;
+        }
+        .exercise-card {
+            background: #1a1a24;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid #2a2a35;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .exercise-card.done {
+            border-left: 6px solid #4ade80;
+            background: #14141e;
+        }
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .exercise-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0f0f0;
+            flex: 1;
+            min-width: 140px;
+        }
+        .exercise-reps {
+            background: #2c2c3a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #aab;
+            white-space: nowrap;
+        }
+        .exec-btn {
+            background: #2a2a35;
+            border: none;
+            color: #4ade80;
+            font-size: 18px;
+            padding: 0 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .exec-detail {
+            display: none;
+            background: #12121a;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #c8c8d4;
+            border: 1px dashed #2c7a4a;
+        }
+        .exec-detail.open {
+            display: block;
+        }
+        .exec-detail strong {
+            color: #4ade80;
+        }
+        .done-toggle {
+            margin-top: 12px;
+            width: 100%;
+            padding: 10px;
+            background: #25252e;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .done-toggle.completed {
+            background: #1a3a2a;
+            color: #4ade80;
+            border: 1px solid #4ade80;
+        }
+        .weight-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            background: #0f0f16;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid #2a2a3a;
+            flex-wrap: wrap;
+        }
+        .weight-section label {
+            font-size: 13px;
+            color: #aaa;
+            font-weight: 500;
+        }
+        .weight-input {
+            background: #1c1c28;
+            border: 1px solid #3a3a4a;
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 8px;
+            width: 60px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .weight-input:focus {
+            outline: 2px solid #4ade80;
+            border-color: transparent;
+        }
+        .weight-btns {
+            display: flex;
+            gap: 4px;
+        }
+        .weight-btns button {
+            background: #2a2a38;
+            border: none;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .weight-btns button:active {
+            background: #4ade80;
+            color: #000;
+        }
+        .timer-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #1c1c24;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-top: 2px solid #2c7a4a;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.7);
+            z-index: 20;
+            flex-wrap: wrap;
+        }
+        .timer-display {
+            font-size: 26px;
+            font-weight: 700;
+            font-family: monospace;
+            color: #4ade80;
+            min-width: 70px;
+            text-align: center;
+        }
+        .timer-buttons {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .timer-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            background: #2a2a35;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .timer-btn.start {
+            background: #2c7a4a;
+            color: #fff;
+        }
+        .timer-btn.reset {
+            background: #3a2a2a;
+            color: #f88;
+        }
+        .reset-all {
+            background: #3a1a1a;
+            border: none;
+            color: #ff7777;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .warning-banner {
+            background: #2a1f1f;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #ff9999;
+            border-left: 4px solid #ef4444;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .progress-stats {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+            text-align: right;
+        }
+        @media (max-width: 420px) {
+            .timer-display { font-size: 22px; min-width: 60px; }
+            .timer-btn { padding: 6px 12px; font-size: 12px; }
+            .exercise-name { font-size: 14px; }
+            .weight-input { width: 50px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🏋️ TREINO L5 - SEGURO</h1>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center; margin-top:5px;">
+            <p>⚠️ Evite hiperextensão | Mantenha lombar NEUTRA</p>
+            <button class="reset-all" onclick="resetAll()">↻ Resetar Tudo</button>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabContainer">
+        <button class="tab-btn active" data-day="dayA">A</button>
+        <button class="tab-btn" data-day="dayB">B</button>
+        <button class="tab-btn" data-day="dayC">C</button>
+        <button class="tab-btn" data-day="dayD">D</button>
+        <button class="tab-btn" data-day="dayE">E</button>
+    </div>
+
+    <div id="contentContainer"></div>
+
+    <div class="timer-section">
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="timer-btn start" id="timerStartBtn">▶ Iniciar</button>
+            <button class="timer-btn reset" id="timerResetBtn">↺</button>
+            <select id="timerSelect" style="background:#25252e; color:#fff; border:1px solid #3a3a4a; border-radius:20px; padding:4px 8px; font-size:12px;">
+                <option value="60">1 min</option>
+                <option value="90" selected>1:30 min</option>
+                <option value="120">2 min</option>
+                <option value="180">3 min</option>
+            </select>
+        </div>
+    </div>
+
+    <script>
+        // ===== DADOS DO TREINO =====
+        const workout = {
+            dayA: {
+                label: "Dia A - Superior (Empurrar)",
+                exercises: [
+                    { name: "Supino reto com halteres", reps: "4x12-15", exec: "Deite no banco com pés firmes. Mantenha a lombar COLADA no banco (não arque). Desça os halteres até o peito, cotovelos a 45°. Suba sem tirar os ombros do banco." },
+                    { name: "Desenvolvimento sentado (halteres)", reps: "4x12", exec: "Sente com encosto a 90°, costas apoiadas. Halteres na altura dos ombros. Suba verticalmente, sem jogar o tronco pra trás. Desça até a orelha." },
+                    { name: "Crucifixo / Voador (máquina)", reps: "4x15", exec: "Costas coladas no encosto. Puxe as alças na altura do peito com leve flexão de cotovelos. Não force a abertura além do conforto." },
+                    { name: "Tríceps testa (halteres)", reps: "3x15", exec: "Deitado no banco (mesma postura do supino). Mantenha os braços fixos, dobre os cotovelos levando o haltere à testa. Controle na descida." },
+                    { name: "Prancha isométrica", reps: "3x30s", exec: "Apoie antebraços e pontas dos pés. Encaixe a pelve (jogue o cóccix para baixo) para NÃO arquear a lombar. Contraia glúteos." }
+                ]
+            },
+            dayB: {
+                label: "Dia B - Inferior (Isquiotibiais)",
+                exercises: [
+                    { name: "Cadeira flexora (deitado)", reps: "4x15", exec: "Deitado de bruços na máquina. Levante o peso contraindo os posteriores, sem levantar os quadris da máquina. Desça controlado." },
+                    { name: "Stiff com halteres", reps: "4x12", exec: "Pés na largura do quadril, joelhos levemente flexionados. Coluna reta, empilhe o quadril para trás. Desça os halteres pela canela, pare antes de arquear a lombar." },
+                    { name: "Glúteo no quadril (caneleira)", reps: "4x15 cada", exec: "Em pé, apoiado. Leve a perna para trás estendendo o quadril, sem arquear a lombar. Movimento vem do glúteo, não da coluna." },
+                    { name: "Cadeira extensora (máquina)", reps: "3x15", exec: "Sente com a coluna apoiada. Estenda as pernas quase até travar, sem chutar. Desça controlado. Carga leve." },
+                    { name: "Prancha lateral", reps: "3x25s cada", exec: "Deite de lado, apoie o antebraço. Eleve o quadril formando uma linha reta. Mantenha o abdômen contraído." }
+                ]
+            },
+            dayC: {
+                label: "Dia C - Superior (Puxar)",
+                exercises: [
+                    { name: "Puxada frontal (polia)", reps: "4x12", exec: "Sente com coxas firmes. Puxe a barra até a altura do peito, unindo as escápulas. NUNCA puxe atrás da nuca. Mantenha tronco estável." },
+                    { name: "Remada sentado (máquina)", reps: "4x15", exec: "Pés apoiados, joelhos semiflex. Puxe o triângulo em direção ao abdômen com o tronco ereto. Não balance o corpo para pegar impulso." },
+                    { name: "Rosca direta (barra W)", reps: "4x12", exec: "Em pé, pés afastados, joelhos leves. Rosqueie a barra mantendo os cotovelos colados ao tronco. Não balance o tronco." },
+                    { name: "Rosca martelo", reps: "3x15", exec: "Mesma postura, pegada neutra (polegar pra cima). Alterne os braços ou faça simultâneo." },
+                    { name: "Bird Dog (Pássaro)", reps: "3x10 cada", exec: "De 4 apoios (mãos e joelhos). Coluna reta. Estenda braço direito e perna esquerda até a altura do quadril. Pause 2s. Troque." }
+                ]
+            },
+            dayD: {
+                label: "Dia D - Inferior (Quadríceps)",
+                exercises: [
+                    { name: "Agachamento no Smith / Hack", reps: "4x12", exec: "Pés à frente da linha do corpo. Desça até o quadril paralelo ao chão (não ultrapasse). Mantenha peito aberto, expira subindo." },
+                    { name: "Cadeira extensora", reps: "4x15", exec: "(Execução igual ao Dia B). Foco na contração controlada e lenta." },
+                    { name: "Afundo no lugar (halteres)", reps: "3x12 cada", exec: "Tronco ereto e reto. Dê um passo à frente, desça até o joelho de trás quase tocar o chão. Não dê passos muito longos." },
+                    { name: "Cadeira adutora/abdutora", reps: "3x20", exec: "Sente com a coluna reta. Faça a abertura e o fechamento com contração lenta. Fortalece a cintura pélvica." },
+                    { name: "Isometria contra parede", reps: "3x45s", exec: "Encoste as costas na parede, desça até 90° com os joelhos. Mantenha a LOMBAR encostada na parede (sem espaço)." }
+                ]
+            },
+            dayE: {
+                label: "Dia E - Corpo Inteiro (Core)",
+                exercises: [
+                    { name: "Remada unilateral apoiada", reps: "4x12 cada", exec: "Apoie joelho e mão no banco. Coluna totalmente reta (paralela). Puxe o halter em direção ao quadril, sem girar o tronco." },
+                    { name: "Desenvolvimento Arnold", reps: "4x10", exec: "Sentado com encosto. Halteres no pescoço, palmas pra você. Ao subir, gire os punhos até as palmas virarem pra frente." },
+                    { name: "Rosca 21 ou Tríceps corda", reps: "3x21 ou 15", exec: "Rosca: 7 inferior + 7 superior + 7 completa. Tríceps: puxe a corda na polia estendendo os braços, tronco estável." },
+                    { name: "Ponte sobre os ombros", reps: "3x15", exec: "Deite de costas, joelhos flexionados. Eleve o quadril contraindo o glúteo até formar uma linha reta (NÃO hiperestenda subindo demais)." },
+                    { name: "Alongamento final (joelhos no peito)", reps: "3x30s", exec: "Deite de costas, puxe os dois joelhos em direção ao peito abraçando as pernas. Sinta a lombar alongar suavemente." }
+                ]
+            }
+        };
+
+        // ===== LÓGICA DO APP =====
+        let currentDay = 'dayA';
+        let timerInterval = null;
+        let timerSeconds = 90;
+        let timerRunning = false;
+
+        // Estrutura de dados: { 'dayA-0': { done: true, weight: 12.5 }, ... }
+        function getProgress() {
+            try {
+                return JSON.parse(localStorage.getItem('workoutL5_data')) || {};
+            } catch(e) { return {}; }
+        }
+
+        function saveProgressData(data) {
+            localStorage.setItem('workoutL5_data', JSON.stringify(data));
+        }
+
+        function getExerciseId(dayKey, index) {
+            return `${dayKey}-${index}`;
+        }
+
+        function init() {
+            renderDay(currentDay);
+            setupTabs();
+            setupTimer();
+            loadAllProgress();
+        }
+
+        function renderDay(dayKey) {
+            const container = document.getElementById('contentContainer');
+            const data = workout[dayKey];
+            if (!data) return;
+
+            let html = `<div class="day-content active" id="day-${dayKey}">`;
+            html += `<div class="day-title">${data.label}</div>`;
+            html += `<div class="warning-banner">⚠️ Se sentir dor aguda, formigamento ou fraqueza nas pernas, PARE imediatamente. Respeite a lombar neutra!</div>`;
+            
+            data.exercises.forEach((ex, index) => {
+                const id = getExerciseId(dayKey, index);
+                html += `
+                    <div class="exercise-card" id="card-${id}">
+                        <div class="exercise-header">
+                            <span class="exercise-name">${index+1}. ${ex.name}</span>
+                            <span class="exercise-reps">${ex.reps}</span>
+                            <button class="exec-btn" onclick="toggleExec('${id}')">▼</button>
+                        </div>
+                        <div class="exec-detail" id="exec-${id}">
+                            <strong>🔹 Como executar:</strong><br> ${ex.exec}
+                        </div>
+                        <button class="done-toggle" id="toggle-${id}" onclick="toggleDone('${id}')">
+                            ☐ Marcar como feito
+                        </button>
+                        <div class="weight-section">
+                            <label for="weight-${id}">🏋️ Carga (kg):</label>
+                            <div class="weight-btns">
+                                <button onclick="adjustWeight('${id}', -1)">−</button>
+                                <input type="number" step="0.5" min="0" class="weight-input" id="weight-${id}" 
+                                       placeholder="0" onchange="saveWeight('${id}', this.value)" 
+                                       oninput="saveWeight('${id}', this.value)">
+                                <button onclick="adjustWeight('${id}', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `<div class="progress-stats" id="stats-${dayKey}">Progresso: 0 / ${data.exercises.length}</div>`;
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function toggleExec(id) {
+            const el = document.getElementById(`exec-${id}`);
+            el.classList.toggle('open');
+        }
+
+        function toggleDone(id) {
+            const card = document.getElementById(`card-${id}`);
+            const btn = document.getElementById(`toggle-${id}`);
+            const isDone = card.classList.toggle('done');
+            btn.innerHTML = isDone ? '✅ Concluído!' : '☐ Marcar como feito';
+            btn.classList.toggle('completed', isDone);
+            
+            const data = getProgress();
+            if (!data[id]) data[id] = { done: false, weight: 0 };
+            data[id].done = isDone;
+            saveProgressData(data);
+            updateStats(currentDay);
+        }
+
+        function saveWeight(id, value) {
+            const num = parseFloat(value);
+            const weight = isNaN(num) ? 0 : num;
+            const data = getProgress();
+            if (!data[id]) data[id] = { done: false, weight: 0 };
+            data[id].weight = weight;
+            saveProgressData(data);
+        }
+
+        function adjustWeight(id, delta) {
+            const input = document.getElementById(`weight-${id}`);
+            if (!input) return;
+            let current = parseFloat(input.value) || 0;
+            let newVal = current + delta;
+            if (newVal < 0) newVal = 0;
+            // Arredonda para 0.5
+            newVal = Math.round(newVal * 2) / 2;
+            input.value = newVal;
+            saveWeight(id, newVal);
+        }
+
+        function loadAllProgress() {
+            const data = getProgress();
+            Object.keys(data).forEach(id => {
+                const card = document.getElementById(`card-${id}`);
+                const btn = document.getElementById(`toggle-${id}`);
+                const weightInput = document.getElementById(`weight-${id}`);
+                if (card && data[id]) {
+                    if (data[id].done) {
+                        card.classList.add('done');
+                        if (btn) { btn.innerHTML = '✅ Concluído!'; btn.classList.add('completed'); }
+                    }
+                    if (weightInput && data[id].weight !== undefined) {
+                        weightInput.value = data[id].weight;
+                    }
+                }
+            });
+            updateStats(currentDay);
+        }
+
+        function updateStats(dayKey) {
+            const container = document.getElementById(`day-${dayKey}`);
+            if (!container) return;
+            const cards = container.querySelectorAll('.exercise-card');
+            const total = cards.length;
+            let doneCount = 0;
+            cards.forEach(c => { if(c.classList.contains('done')) doneCount++; });
+            const stats = document.getElementById(`stats-${dayKey}`);
+            if (stats) stats.textContent = `Progresso: ${doneCount} / ${total}`;
+        }
+
+        function setupTabs() {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const day = this.dataset.day;
+                    currentDay = day;
+                    document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active'));
+                    const target = document.getElementById(`day-${day}`);
+                    if (target) {
+                        target.classList.add('active');
+                    } else {
+                        renderDay(day);
+                    }
+                    loadAllProgress();
+                });
+            });
+        }
+
+        function resetAll() {
+            if (!confirm('Resetar TODO o progresso (incluindo cargas)?')) return;
+            localStorage.removeItem('workoutL5_data');
+            document.querySelectorAll('.exercise-card').forEach(c => {
+                c.classList.remove('done');
+                const btn = c.querySelector('.done-toggle');
+                if (btn) { btn.innerHTML = '☐ Marcar como feito'; btn.classList.remove('completed'); }
+                const inp = c.querySelector('.weight-input');
+                if (inp) inp.value = '';
+            });
+            updateStats(currentDay);
+        }
+
+        // ===== TIMER =====
+        function setupTimer() {
+            const display = document.getElementById('timerDisplay');
+            const startBtn = document.getElementById('timerStartBtn');
+            const resetBtn = document.getElementById('timerResetBtn');
+            const select = document.getElementById('timerSelect');
+
+            function updateDisplay() {
+                const mins = Math.floor(timerSeconds / 60);
+                const secs = timerSeconds % 60;
+                display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                timerRunning = false;
+                startBtn.textContent = '▶ Iniciar';
+            }
+
+            function startTimer() {
+                if (timerRunning) return;
+                if (timerSeconds <= 0) {
+                    timerSeconds = parseInt(select.value);
+                    updateDisplay();
+                }
+                timerRunning = true;
+                startBtn.textContent = '⏸ Pausar';
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateDisplay();
+                    if (timerSeconds <= 0) {
+                        stopTimer();
+                        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                        try {
+                            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.frequency.value = 880;
+                            osc.type = 'square';
+                            gain.gain.value = 0.15;
+                            osc.start();
+                            setTimeout(() => { osc.stop(); }, 400);
+                        } catch(e) {}
+                        startBtn.textContent = '▶ Iniciar';
+                        timerRunning = false;
+                    }
+                }, 1000);
+            }
+
+            startBtn.addEventListener('click', () => {
+                if (timerRunning) stopTimer();
+                else startTimer();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                stopTimer();
+                timerSeconds = parseInt(select.value);
+                updateDisplay();
+                startBtn.textContent = '▶ Iniciar';
+                timerRunning = false;
+            });
+
+            select.addEventListener('change', () => {
+                if (!timerRunning) {
+                    timerSeconds = parseInt(select.value);
+                    updateDisplay();
+                }
+            });
+
+            updateDisplay();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
